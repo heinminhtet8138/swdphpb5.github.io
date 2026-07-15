@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+    <script src="jquery-4.0.0.min.js"></script>
+</head>
+<body>
+    <!-- Add Student Form -->
+    <div id="addStudent">
+        <h3>Add New Student</h3>
+        Name : <input type="text" name="name" id="name"><br><br>
+        Email: <input type="email" name="email" id="email"><br><br>
+        Phone: <input type="number" name="phone" id="phone"><br><br>
+        Year: <select name="year" id="year">
+            <option value="">Choose Year</option>
+            <option value="First Year">First Year</option>
+            <option value="Second Year">Second Year</option>
+            <option value="Third Year">Third Year</option>
+        </select><br><br>
+        <button id="add">Add Student</button>
+    </div>
+
+    <!-- Update Student Form -->
+    <div id="updStudent">
+        <h3>Update Student</h3>
+        <input type="hidden" name="key" id="key">
+        Name : <input type="text" name="name" id="upd_name"><br><br>
+        Email: <input type="email" name="email" id="upd_email"><br><br>
+        Phone: <input type="number" name="phone" id="upd_phone"><br><br>
+        Year: <select name="year" id="upd_year">
+            <option value="">Choose Year</option>
+            <option value="First Year">First Year</option>
+            <option value="Second Year">Second Year</option>
+            <option value="Third Year">Third Year</option>
+        </select><br><br>
+        <button id="upd">Update Student</button>
+    </div>
+
+    <h3>Students List</h3>
+    <table border="1" cellspacing="0" cellpadding="20">
+        <thead>
+            <tr>
+                <th>No.</th>
+                <th>Name</th>
+                <th>Email</th>
+                <th>Phone</th>
+                <th>Year</th>
+                <th>Action</th>
+            </tr>
+        </thead>
+        <tbody id="tbody">
+            
+        </tbody>
+    </table>
+
+    <script>
+        $(document).ready(function(){
+
+            $('#updStudent').hide();
+            
+            $('#add').click(function(){
+                //  input ထဲက data တစ်ခုချင်းစီကိုလက်ခံ
+                let name = $('#name').val();
+                let email = $('#email').val();
+                let phone = $('#phone').val();
+                let year = $('#year').val();
+                console.log(name,email,phone,year);
+                
+                // လက်ခံထားတဲ့ data တွေကို obj တည်ဆောက် 
+                let students = {
+                    stu_name: name,
+                    stu_email: email, 
+                    stu_phone: phone,
+                    stu_year: year,
+                }
+                console.log(students);
+
+                // variable အလွတ် ကြေငြာ 
+                let studentArray;
+
+                // localStorage ထဲက data ကိုလက်ခံရယူ 
+                let studentData = localStorage.getItem('students_key');
+                console.log('student data is '+studentData);
+                
+                // if သည် localStorage က null ဖြစ်နေတဲ့အချိန် တနည်းအားဖြင့် ဘာ data မှာမရှိချိန်မှာလုပ် 
+                if (studentData == null) {
+                    studentArray = [];
+                }else {
+                    // else က localStorage မှာ data ရှိမှ  လုပ်မယ် 
+                    // ရှိတဲ့ data က string ဖြစ်နေလို့ JSON Array ပြောင်း 
+                    studentArray = JSON.parse(studentData);
+                }
+
+                // localStorage ထဲမှာ ဘာမှမရှိသေးရင် array index 0 အနေနဲ့  variable studentArray ထဲကို သိမ်းသွား 
+                // localStorage ထဲမှာ data ရှိခဲ့မယ်ဆိုရင် variable studentArray ထဲကို next index (eg.1) အနေနဲ့သိမ်းသွားမှာ 
+                studentArray.push(students);
+                console.log(studentArray);
+
+                // array ကို JSON string ပြောင်း 
+                let studentString = JSON.stringify(studentArray);
+                console.log(studentString);
+                // localStorage ထဲကို data ထည့်
+                localStorage.setItem('students_key',studentString); 
+                
+                getData();
+            })
+
+            getData();
+            function getData() {
+                let studentData= localStorage.getItem('students_key');
+                console.log(studentData);
+
+                let stuArray = JSON.parse(studentData);
+                console.log(stuArray);
+
+                let data = '';
+                let j = 1;
+                $.each(stuArray,function(i, v) {
+                    console.log("i is "+i);
+                    console.log("v is "+v.stu_name);
+                    let name = v.stu_name;
+                    let email = v.stu_email;
+                    let phone = v.stu_phone;
+                    let year = v.stu_year;
+
+                    data += `<tr>
+                            <td>${j++}</td>
+                            <td>${name}</td>
+                            <td>${email}</td>
+                            <td>${phone}</td>
+                            <td>${year}</td>
+                            <td>
+                                <button class="delete" data-key="${i}">Delete</button>
+                                <button class="edit" data-key="${i}" data-name="${name}" data-email="${email}" data-phone="${phone}" data-year="${year}">Edit</button>
+                            </td>
+                        </tr>`;
+                })
+                $('#tbody').html(data);
+                
+            }
+
+
+            // For delete 
+            $('#tbody').on('click', '.delete', function(){
+                let key = $(this).data('key');
+                console.log(key);
+
+                let ans = confirm("Are you sure delete?");
+                console.log(ans);
+                
+                if (ans) {
+                    let studentData = localStorage.getItem('students_key');
+                    if(studentData){
+                        let studentArray = JSON.parse(studentData);
+                        studentArray.splice(key,1); //array.splice(index, number)
+                        let studentString = JSON.stringify(studentArray);
+                        localStorage.setItem('students_key', studentString);
+                        getData();
+                    }
+                }
+                
+            })
+
+            // For Edit
+            $('#tbody').on('click','.edit',function(){
+                $('#addStudent').hide();
+                $('#updStudent').show();
+
+                let key = $(this).data('key');
+                let name = $(this).data('name');
+                let email = $(this).data('email');
+                let phone = $(this).data('phone');
+                let year = $(this).data('year');
+
+                console.log(key,name,email,phone,year);
+                $('#key').val(key);
+                $('#upd_name').val(name);
+                $('#upd_email').val(email);
+                $('#upd_phone').val(phone);
+                $('#upd_year').val(year);
+
+            })
+
+
+            //For update
+            $('#upd').click(function(){
+                let key = $('#key').val();
+                let name = $('#upd_name').val();
+                let email = $('#upd_email').val();
+                let phone = $('#upd_phone').val();
+                let year = $('#upd_year').val();
+
+                console.log(key, name, email, phone, year);
+
+                let studentData = localStorage.getItem('students_key');
+                if(studentData){
+                    let studentArray = JSON.parse(studentData);
+
+                    console.log(studentArray[key].stu_name);
+
+                    studentArray[key].stu_name = name;
+                    studentArray[key].stu_email = email;
+                    studentArray[key].stu_phone = phone;
+                    studentArray[key].stu_year = year;
+
+                    let studentString = JSON.stringify(studentArray);
+                    localStorage.setItem('students_key', studentString);
+
+                    getData();
+                }
+            })
+
+        })
+    </script>
+
+</body>
+</html>
